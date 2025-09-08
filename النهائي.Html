@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APPJ TV</title>
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+            direction: rtl;
+            text-align: right;
+            color: #333;
+        }
+
+        header {
+            background-color: #ffffff;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            flex-wrap: wrap;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+        
+        .channel-name-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .channel-gif {
+            width: 80px; 
+            height: auto;
+            border-radius: 5px; 
+            margin-right: 0; 
+        }
+
+        nav {
+            margin-top: 10px;
+        }
+        
+        nav a {
+            color: #555;
+            text-decoration: none;
+            font-weight: bold;
+            margin-left: 10px;
+            padding: 8px 12px;
+            border-radius: 5px;
+            transition: background-color 0.3s, color 0.3s;
+            white-space: nowrap;
+        }
+
+        nav a.active {
+            background-color: #007bff;
+            color: #ffffff;
+        }
+
+        nav a:hover:not(.active) {
+            background-color: #e9ecef;
+        }
+
+        main {
+            padding: 20px 5%;
+        }
+
+        .page {
+            display: none;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        h2 {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .video-player {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto 20px;
+        }
+
+        .video-player video {
+            width: 100%;
+            border-radius: 8px;
+            background-color: #000;
+        }
+        
+        .video-message {
+            text-align: center;
+            padding: 20px;
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        
+        #video-error-message {
+            display: none; 
+        }
+
+        .comments-section {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .comments-section-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .comment-input-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        #new-comment {
+            flex-grow: 1;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #like-count {
+            margin-right: 10px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        #like-button[disabled] {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .news-ticker-container {
+            background-color: #007bff;
+            color: white;
+            padding: 10px;
+            overflow: hidden;
+            white-space: nowrap;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+
+        .news-ticker {
+            display: inline-block;
+            animation: scroll-right 30s linear infinite;
+        }
+        
+        @keyframes scroll-right {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .news-ticker p {
+            margin: 0;
+            padding: 0;
+            font-weight: bold;
+        }
+
+        .add-news-container, .upload-section, .manage-media-section {
+            display: none;
+            flex-direction: column;
+            gap: 15px;
+            align-items: flex-start;
+            margin-top: 20px;
+            border-top: 1px solid #ccc;
+            padding-top: 20px;
+        }
+        
+        #manage-news-section {
+            display: none;
+        }
+
+        #new-news-item {
+            flex-grow: 1;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 100%;
+        }
+
+        #upload-form-video, #upload-form-ad {
+            width: 100%;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .upload-section h4 {
+            margin-bottom: 5px;
+            color: #555;
+        }
+        
+        #manage-comments-section {
+            display: none;
+            margin-top: 20px;
+        }
+        
+        #manage-comments-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        #manage-comments-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f9f9f9;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 8px;
+        }
+        
+        #manage-comments-list li .delete-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        /* Settings Page */
+        .settings-form-container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .form-group input[readonly] {
+            background-color: #e9ecef;
+        }
+        
+        #logout-button {
+            background-color: #dc3545;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .manage-news-list, .manage-media-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .manage-news-list li, .manage-media-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f9f9f9;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 8px;
+        }
+
+        .manage-news-list li span, .manage-media-list li span {
+            flex-grow: 1;
+        }
+
+        .manage-news-list li .delete-btn, .manage-media-list li .delete-btn {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+
+        .manage-media-list li .edit-btn {
+            background-color: #ffc107;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .upload-list {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            padding: 25px;
+            border: 1px solid #888;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 600px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .close-btn {
+            color: #aaa;
+            float: left;
+            font-size: 32px;
+            font-weight: bold;
+            position: absolute;
+            top: 10px;
+            left: 10px;
+        }
+
+        .close-btn:hover,
+        .close-btn:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .modal-comments-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 15px;
+            direction: rtl;
+        }
+        
+        .modal-comments-list .comment {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .comment-author {
+            font-weight: bold;
+            color: #007bff;
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .logo-container {
+                margin-bottom: 10px;
+            }
+            nav {
+                margin-top: 0;
+            }
+            nav a {
+                display: block;
+                margin: 5px 0;
+                width: 100%;
+                text-align: right;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-container">
+            <div class="channel-name-container">
+                <video class="channel-gif" autoplay muted loop>
+                    <source src="https://c.top4top.io/m_3537ihvvt0.mp4" type="video/mp4">
+                    متصفحك لا يدعم الفيديو المتحرك.
+                </video>
+            </div>
+        </div>
+        <nav>
+            <a href="#home" class="nav-link active" data-target="home">الصفحة الرئيسية</a>
+            <a href="#settings" class="nav-link" data-target="settings">الإعدادات</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="home" class="page active">
+            <div class="video-player">
+                <video id="main-video" autoplay>
+                    متصفحك لا يدعم تشغيل الفيديو.
+                </video>
+                <div id="video-error-message" class="video-message">
+                    لا يوجد فيديوهات في قائمة التشغيل. قم بإضافة فيديوهات من صفحة الإعدادات.
+                </div>
+            </div>
+            <div class="comments-section">
+                <h3>شارك رأيك</h3>
+                <div class="comment-input-container">
+                    <input type="text" id="new-comment" placeholder="اكتب تعليقك هنا...">
+                    <button onclick="addComment()">إضافة تعليق</button>
+                </div>
+                <div class="comments-section-controls">
+                    <button onclick="likeChannel()" id="like-button">👍 إعجاب</button>
+                    <span id="like-count">0 إعجاب</span>
+                    <button onclick="openCommentsModal()">قراءة التعليقات</button>
+                </div>
+            </div>
+            <div class="news-ticker-container">
+                <div class="news-ticker">
+                    <p id="news-ticker-text"></p>
+                </div>
+            </div>
+        </section>
+
+        <section id="settings" class="page">
+            <h2>الإعدادات</h2>
+            <div class="settings-form-container">
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="email">البريد الإلكتروني:</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">كلمة السر:</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    <button type="submit">تسجيل الدخول</button>
+                    <p id="login-status"></p>
+                </form>
+                
+                <button type="button" id="logout-button" onclick="logout()">تسجيل الخروج</button>
+
+                <div id="manage-news-section" class="manage-media-section">
+                    <h3>إدارة الأخبار</h3>
+                    <div class="add-news-container" style="display: flex;">
+                        <input type="text" id="new-news-item" placeholder="أضف خبر جديد..." style="width: auto; flex-grow: 1;">
+                        <button onclick="addNewsItem()">أضف خبر</button>
+                    </div>
+                    <ul id="manage-news-list" class="manage-news-list"></ul>
+                </div>
+
+                <div class="upload-section">
+                    <h3>رفع الفيديوهات والإعلانات</h3>
+                    <form id="upload-form-video">
+                        <h4>رفع فيديو للقناة (اختر عدة ملفات)</h4>
+                        <input type="file" id="video-file" accept="video/mp4" multiple>
+                        <button type="submit">رفع الفيديوهات</button>
+                    </form>
+                    <br>
+                    <form id="upload-form-ad">
+                        <h4>رفع إعلان (اختر عدة ملفات)</h4>
+                        <input type="file" id="ad-file" accept="video/mp4" multiple>
+                        <button type="submit">رفع الإعلانات</button>
+                    </form>
+                </div>
+
+                <div class="manage-media-section">
+                    <h3>إدارة الفيديوهات والإعلانات</h3>
+                    <h4>تعديل/حذف الفيديوهات</h4>
+                    <ul id="manage-video-list" class="manage-media-list"></ul>
+                    <h4>تعديل/حذف الإعلانات</h4>
+                    <ul id="manage-ad-list" class="manage-media-list"></ul>
+                </div>
+                
+                <div id="manage-comments-section" class="manage-media-section">
+                    <h3>إدارة التعليقات</h3>
+                    <ul id="manage-comments-list"></ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="commentsModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeCommentsModal()">&times;</span>
+            <h2>التعليقات</h2>
+            <div class="modal-comments-list" id="modal-comments-list">
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const ADMIN_EMAIL = "Nourdjellouli10@gmail.com";
+        const ADMIN_PASSWORD = "baghdadz14";
+
+        let isAdmin = false;
+
+        let videoPlaylist = JSON.parse(localStorage.getItem('videoPlaylist')) || [];
+        let adPlaylist = JSON.parse(localStorage.getItem('adPlaylist')) || [];
+        let newsItems = JSON.parse(localStorage.getItem('newsItems')) || ['أخبار عاجلة: أهم مستجدات اليوم... | أخبار محلية: فعاليات في بغداد... | أخبار رياضية: نتائج مباريات الدوري...'];
+        let comments = JSON.parse(localStorage.getItem('comments')) || [{ author: 'مشاهد', text: 'محتوى رائع!' }];
+        let likeCount = parseInt(localStorage.getItem('likeCount')) || 0;
+        let hasLiked = localStorage.getItem('hasLiked') === 'true';
+        
+        let currentVideoIndex = parseInt(localStorage.getItem('currentVideoIndex')) || 0;
+        let adInterval;
+        let mainVideoState = {
+            url: '',
+            currentTime: 0,
+            isPlaying: false
+        };
+        let isPlayingAd = false;
+
+        function renderLists() {
+            const newsTickerText = document.getElementById('news-ticker-text');
+            const manageNewsList = document.getElementById('manage-news-list');
+            const manageVideoList = document.getElementById('manage-video-list');
+            const manageAdList = document.getElementById('manage-ad-list');
+            const videoErrorMessage = document.getElementById('video-error-message');
+            const mainVideo = document.getElementById('main-video');
+            const manageCommentsList = document.getElementById('manage-comments-list');
+            const likeCountElement = document.getElementById('like-count');
+            const likeButton = document.getElementById('like-button');
+
+            if (newsTickerText) newsTickerText.textContent = newsItems.join(' | ');
+            if (manageNewsList) manageNewsList.innerHTML = newsItems.map((item, index) => 
+                `<li><span>${item}</span><button class="delete-btn" onclick="deleteNewsItem(${index})">حذف</button></li>`
+            ).join('');
+            if (manageVideoList) manageVideoList.innerHTML = videoPlaylist.map((video, index) => 
+                `<li><span>${video.name}</span><button class="delete-btn" onclick="deleteMediaItem('video', ${index})">حذف</button></li>`
+            ).join('');
+            if (manageAdList) manageAdList.innerHTML = adPlaylist.map((ad, index) => 
+                `<li><span>${ad.name}</span><button class="delete-btn" onclick="deleteMediaItem('ad', ${index})">حذف</button></li>`
+            ).join('');
+            
+            if (manageCommentsList) {
+                manageCommentsList.innerHTML = comments.map((comment, index) =>
+                    `<li><span>${comment.author}: ${comment.text}</span><button class="delete-btn" onclick="deleteComment(${index})">حذف</button></li>`
+                ).join('');
+            }
+
+            if (videoPlaylist.length === 0) {
+                if (videoErrorMessage) videoErrorMessage.style.display = 'block';
+                if (mainVideo) mainVideo.style.display = 'none';
+            } else {
+                if (videoErrorMessage) videoErrorMessage.style.display = 'none';
+                if (mainVideo) mainVideo.style.display = 'block';
+            }
+            
+            if (likeCountElement) {
+                likeCountElement.textContent = `${likeCount} إعجاب`;
+            }
+
+            if (hasLiked) {
+                if (likeButton) {
+                    likeButton.disabled = true;
+                    likeButton.textContent = 'أُعجب به!';
+                }
+            } else {
+                if (likeButton) {
+                    likeButton.disabled = false;
+                    likeButton.textContent = '👍 إعجاب';
+                }
+            }
+        }
+
+        function addComment() {
+            const commentInput = document.getElementById('new-comment');
+            if (commentInput) {
+                const commentText = commentInput.value.trim();
+                if (commentText) {
+                    const newComment = { author: 'مشاهد', text: commentText };
+                    comments.push(newComment);
+                    localStorage.setItem('comments', JSON.stringify(comments));
+                    renderLists(); 
+                    commentInput.value = '';
+                    alert('تم إضافة تعليقك بنجاح!');
+                }
+            }
+        }
+
+        function deleteComment(index) {
+            if (confirm('هل أنت متأكد من حذف هذا التعليق؟')) {
+                comments.splice(index, 1);
+                localStorage.setItem('comments', JSON.stringify(comments));
+                renderLists();
+                alert('تم حذف التعليق بنجاح!');
+            }
+        }
+
+        function likeChannel() {
+            if (!hasLiked) {
+                likeCount++;
+                localStorage.setItem('likeCount', likeCount);
+                hasLiked = true;
+                localStorage.setItem('hasLiked', 'true');
+                renderLists();
+                alert('شكراً لإعجابك بالقناة!');
+            }
+        }
+
+        function addNewsItem() {
+            const newsInput = document.getElementById('new-news-item');
+            if (newsInput) {
+                const newsText = newsInput.value.trim();
+                if (newsText) {
+                    newsItems.push(newsText);
+                    newsInput.value = '';
+                    localStorage.setItem('newsItems', JSON.stringify(newsItems));
+                    renderLists();
+                    alert('تم إضافة الخبر بنجاح!');
+                }
+            }
+        }
+
+        function deleteNewsItem(index) {
+            if (confirm('هل أنت متأكد من حذف هذا الخبر؟')) {
+                newsItems.splice(index, 1);
+                localStorage.setItem('newsItems', JSON.stringify(newsItems));
+                renderLists();
+                alert('تم حذف الخبر بنجاح!');
+            }
+        }
+        
+        function deleteMediaItem(type, index) {
+            if (confirm('هل أنت متأكد من حذف هذا الفيديو؟')) {
+                if (type === 'video') {
+                    videoPlaylist.splice(index, 1);
+                    localStorage.setItem('videoPlaylist', JSON.stringify(videoPlaylist));
+                    currentVideoIndex = 0;
+                    playNextVideo();
+                } else {
+                    adPlaylist.splice(index, 1);
+                    localStorage.setItem('adPlaylist', JSON.stringify(adPlaylist));
+                }
+                renderLists();
+                alert('تم الحذف بنجاح!');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            isAdmin = false;
+            updateAdminUI();
+            const loginStatus = document.getElementById('login-status');
+            if (loginStatus) {
+                loginStatus.textContent = 'تم تسجيل الخروج.';
+                loginStatus.style.color = 'black';
+            }
+            document.getElementById('email').value = '';
+            document.getElementById('password').value = '';
+            
+            localStorage.removeItem('hasLiked');
+            hasLiked = false;
+            renderLists();
+        }
+        
+        function playNextVideo(resume = false) {
+            const mainVideo = document.getElementById('main-video');
+            if (!mainVideo || videoPlaylist.length === 0) {
+                return;
+            }
+            
+            const videoUrl = videoPlaylist[currentVideoIndex].url;
+            
+            mainVideoState.url = videoUrl;
+            mainVideoState.currentTime = 0;
+            
+            mainVideo.src = videoUrl;
+            mainVideo.load();
+            
+            mainVideo.onloadeddata = () => {
+                const savedTime = localStorage.getItem('videoTime');
+                if (savedTime && parseFloat(savedTime) < mainVideo.duration) {
+                    mainVideo.currentTime = parseFloat(savedTime);
+                }
+                playCurrentVideo();
+            };
+        }
+        
+        function playCurrentVideo() {
+            const mainVideo = document.getElementById('main-video');
+            if (mainVideo) {
+                mainVideo.play().catch(error => {
+                    console.log('Playback failed:', error);
+                    if (error.name === 'NotAllowedError') {
+                        console.log("يرجى الضغط على زر التشغيل لتشغيل الفيديو.");
+                    }
+                });
+            }
+        }
+        
+        function playAd() {
+            const mainVideo = document.getElementById('main-video');
+            if (!mainVideo || adPlaylist.length === 0 || isPlayingAd) {
+                console.log('No ads to play or an ad is already playing.');
+                return;
+            }
+            
+            mainVideoState.currentTime = mainVideo.currentTime;
+            mainVideo.pause();
+
+            isPlayingAd = true;
+            
+            const randomAdIndex = Math.floor(Math.random() * adPlaylist.length);
+            const adUrl = adPlaylist[randomAdIndex].url;
+
+            mainVideo.src = adUrl;
+            
+            mainVideo.play().catch(error => {
+                console.log('Ad playback failed:', error);
+                mainVideo.src = mainVideoState.url;
+                mainVideo.currentTime = mainVideoState.currentTime;
+                mainVideo.play();
+                isPlayingAd = false;
+            });
+
+            mainVideo.onended = () => {
+                if (isPlayingAd) {
+                    console.log('Ad ended. Resuming main video.');
+                    mainVideo.src = mainVideoState.url;
+                    mainVideo.currentTime = mainVideoState.currentTime;
+                    mainVideo.play().catch(error => {
+                        console.log('Video playback failed after ad:', error);
+                    });
+                    isPlayingAd = false;
+                } else {
+                    currentVideoIndex = (currentVideoIndex + 1) % videoPlaylist.length;
+                    localStorage.setItem('currentVideoIndex', currentVideoIndex);
+                    playNextVideo();
+                }
+            };
+        }
+        
+        function updateAdminUI() {
+            const adminElements = document.querySelectorAll('.upload-section, .manage-media-section, #manage-news-section, #manage-comments-section');
+            const logoutButton = document.getElementById('logout-button');
+            const loginForm = document.getElementById('login-form');
+            const loginStatus = document.getElementById('login-status');
+            
+            if (isAdmin) {
+                adminElements.forEach(el => el.style.display = 'block');
+                if (logoutButton) logoutButton.style.display = 'block';
+                if (loginForm) loginForm.style.display = 'none';
+                if (loginStatus) {
+                    loginStatus.textContent = 'تم تسجيل الدخول بنجاح! يمكنك الآن إدارة المحتوى.';
+                    loginStatus.style.color = 'green';
+                }
+            } else {
+                adminElements.forEach(el => el.style.display = 'none');
+                if (logoutButton) logoutButton.style.display = 'none';
+                if (loginForm) loginForm.style.display = 'block';
+            }
+        }
+
+        function openCommentsModal() {
+            const modal = document.getElementById('commentsModal');
+            const modalCommentsList = document.getElementById('modal-comments-list');
+            
+            if (modalCommentsList) {
+                modalCommentsList.innerHTML = comments.map(comment =>
+                    `<div class="comment"><span class="comment-author">${comment.author}</span>: <span class="comment-text">${comment.text}</span></div>`
+                ).join('');
+            }
+            if (modal) {
+                modal.style.display = "flex";
+            }
+        }
+
+        function closeCommentsModal() {
+            const modal = document.getElementById('commentsModal');
+            if (modal) {
+                modal.style.display = "none";
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const pages = document.querySelectorAll('.page');
+            const mainVideo = document.getElementById('main-video');
+            const loginForm = document.getElementById('login-form');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const uploadFormVideo = document.getElementById('upload-form-video');
+            const uploadFormAd = document.getElementById('upload-form-ad');
+            
+            function checkLoginStatus() {
+                const loggedIn = localStorage.getItem('isLoggedIn') === 'true';
+                if (loggedIn) {
+                    isAdmin = true;
+                }
+                updateAdminUI();
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    navLinks.forEach(nav => nav.classList.remove('active'));
+                    link.classList.add('active');
+                    
+                    pages.forEach(page => page.classList.remove('active'));
+                    const targetPage = document.getElementById(link.dataset.target);
+                    if (targetPage) {
+                        targetPage.classList.add('active');
+                    }
+                });
+            });
+
+            if (loginForm) {
+                loginForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const email = emailInput.value;
+                    const password = passwordInput.value;
+                    const loginStatus = document.getElementById('login-status');
+                    
+                    if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+                        localStorage.setItem('isLoggedIn', 'true');
+                        isAdmin = true;
+                        updateAdminUI();
+                        loginStatus.textContent = 'تم تسجيل الدخول بنجاح! يمكنك الآن إدارة المحتوى.';
+                        loginStatus.style.color = 'green';
+                    } else {
+                        isAdmin = false;
+                        updateAdminUI();
+                        loginStatus.textContent = 'خطأ في البريد الإلكتروني أو كلمة السر.';
+                        loginStatus.style.color = 'red';
+                    }
+                });
+            }
+
+            if (uploadFormVideo) {
+                uploadFormVideo.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const files = document.getElementById('video-file').files;
+                    if (files.length === 0) {
+                        alert('يرجى اختيار ملف واحد على الأقل.');
+                        return;
+                    }
+
+                    for (const file of files) {
+                        if (file.type === "video/mp4") {
+                            const url = URL.createObjectURL(file);
+                            videoPlaylist.push({ name: file.name, url: url });
+                        }
+                    }
+                    localStorage.setItem('videoPlaylist', JSON.stringify(videoPlaylist));
+                    renderLists();
+                    alert('تم رفع الفيديوهات بنجاح!');
+                    if (videoPlaylist.length === files.length) {
+                      playNextVideo();
+                    }
+                });
+            }
+
+            if (uploadFormAd) {
+                uploadFormAd.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const files = document.getElementById('ad-file').files;
+                    if (files.length === 0) {
+                        alert('يرجى اختيار ملف واحد على الأقل.');
+                        return;
+                    }
+
+                    for (const file of files) {
+                        if (file.type === "video/mp4") {
+                            const url = URL.createObjectURL(file);
+                            adPlaylist.push({ name: file.name, url: url });
+                        }
+                    }
+                    localStorage.setItem('adPlaylist', JSON.stringify(adPlaylist));
+                    renderLists();
+                    alert('تم رفع الإعلانات بنجاح!');
+                });
+            }
+
+            if (mainVideo) {
+                mainVideo.addEventListener('ended', () => {
+                    if (!isPlayingAd) {
+                        currentVideoIndex = (currentVideoIndex + 1) % videoPlaylist.length;
+                        localStorage.setItem('currentVideoIndex', currentVideoIndex);
+                        playNextVideo();
+                    }
+                });
+
+                setInterval(() => {
+                    if (!mainVideo.paused && !mainVideo.ended && !isPlayingAd) {
+                        localStorage.setItem('videoTime', mainVideo.currentTime);
+                    }
+                }, 1000);
+            }
+            
+            if (mainVideo && adPlaylist.length > 0) {
+                clearInterval(adInterval); 
+                adInterval = setInterval(playAd, 600000); 
+            }
+
+            checkLoginStatus();
+            renderLists();
+            if (videoPlaylist.length > 0) {
+                const lastPlayedIndex = parseInt(localStorage.getItem('currentVideoIndex'));
+                if (!isNaN(lastPlayedIndex) && lastPlayedIndex < videoPlaylist.length) {
+                    currentVideoIndex = lastPlayedIndex;
+                }
+                playNextVideo();
+            }
+        });
+    </script>
+</body>
+</html>
